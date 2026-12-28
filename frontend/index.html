@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="EduBridge Africa — AI-powered platform connecting African students with international universities. Calculate your admission success rate and track applications."/>
+<meta name="keywords" content="African students, international universities, study abroad Africa, university admission calculator, scholarships Africa"/>
+<meta property="og:title" content="EduBridge Africa — Connect. Study. Thrive."/>
+<meta property="og:description" content="AI-powered admission success calculator for African students applying to international universities."/>
+<meta property="og:type" content="website"/>
+<title>EduBridge Africa — Connect. Study. Thrive.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --terracotta: #C4552A;
+  --terracotta-light: #E8734A;
+  --gold: #D4A017;
+  --gold-light: #F0C842;
+  --forest: #2D5016;
+  --forest-mid: #3D7022;
+  --sage: #8BAF5E;
+  --cream: #FDF6E9;
+  --warm-white: #FFFCF7;
+  --charcoal: #1C1810;
+  --brown: #4A2C0A;
+  --text-muted: #7A6A55;
+  --border: rgba(196,85,42,0.15);
+  --shadow: 0 4px 32px rgba(28,24,16,0.10);
+  --shadow-lg: 0 12px 56px rgba(28,24,16,0.18);
+}
+
+html { scroll-behavior: smooth; }
+body { font-family:'DM Sans',sans-serif; background:var(--warm-white); color:var(--charcoal); min-height:100vh; overflow-x:hidden; }
+
+body::before {
+  content:''; position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:999; opacity:0.5;
+}
+
+/* ─── COOKIE BANNER ─── */
+.cookie-banner {
+  position:fixed; bottom:0; left:0; right:0; z-index:2000;
+  background:var(--charcoal); color:white;
+  padding:1rem 2rem;
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  flex-wrap:wrap;
+  border-top:2px solid var(--terracotta);
+  animation:slideUp 0.4s ease;
+}
+@keyframes slideUp { from{transform:translateY(100%)} }
+.cookie-banner p { font-size:0.88rem; opacity:0.85; flex:1; min-width:260px; line-height:1.6; }
+.cookie-banner a { color:var(--gold-light); cursor:pointer; }
+.cookie-btns { display:flex; gap:0.75rem; flex-shrink:0; }
+.btn-cookie-accept { background:var(--terracotta); color:white; border:none; padding:0.55rem 1.25rem; border-radius:8px; font-family:'DM Sans',sans-serif; font-weight:600; font-size:0.88rem; cursor:pointer; }
+.btn-cookie-decline { background:transparent; color:rgba(255,255,255,0.6); border:1px solid rgba(255,255,255,0.2); padding:0.55rem 1.25rem; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:0.88rem; cursor:pointer; }
+
+/* ─── NAV ─── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:rgba(253,246,233,0.95); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem; height:68px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.nav-logo { display:flex; align-items:center; gap:10px; font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:700; color:var(--terracotta); text-decoration:none; cursor:pointer; }
+.nav-logo-icon { width:36px; height:36px; background:linear-gradient(135deg,var(--terracotta),var(--gold)); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; }
+.nav-links { display:flex; align-items:center; gap:0.25rem; list-style:none; }
+.nav-links a { padding:0.45rem 0.9rem; border-radius:8px; text-decoration:none; font-size:0.88rem; font-weight:500; color:var(--brown); transition:all 0.2s; cursor:pointer; }
+.nav-links a:hover { background:rgba(196,85,42,0.08); color:var(--terracotta); }
+.nav-cta { background:var(--terracotta) !important; color:white !important; padding:0.5rem 1.2rem !important; border-radius:24px !important; font-weight:600 !important; }
+.nav-cta:hover { background:var(--terracotta-light) !important; }
+
+/* ─── PAGE SYSTEM ─── */
+.page { display:none; }
+.page.active { display:block; animation:fadeIn 0.4s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+/* ─── HERO ─── */
+.hero-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse 80% 60% at 70% 40%,rgba(212,160,23,0.08) 0%,transparent 60%),radial-gradient(ellipse 60% 80% at 20% 70%,rgba(196,85,42,0.07) 0%,transparent 60%),var(--cream); }
+.hero { min-height:100vh; padding:calc(68px + 4rem) 2rem 4rem; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:4rem; max-width:1200px; margin:0 auto; }
+.hero-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(196,85,42,0.10); border:1px solid rgba(196,85,42,0.20); padding:0.35rem 0.85rem; border-radius:24px; font-size:0.78rem; font-weight:600; color:var(--terracotta); letter-spacing:0.05em; text-transform:uppercase; margin-bottom:1.5rem; }
+.hero h1 { font-family:'Playfair Display',serif; font-size:clamp(2.5rem,5vw,4rem); font-weight:900; line-height:1.1; margin-bottom:1.5rem; }
+.hero h1 em { font-style:normal; color:var(--terracotta); position:relative; }
+.hero h1 em::after { content:''; position:absolute; left:0; bottom:2px; right:0; height:3px; background:linear-gradient(90deg,var(--terracotta),var(--gold)); border-radius:2px; transform:scaleX(0); animation:underlineReveal 0.8s 0.5s forwards; }
+@keyframes underlineReveal { to{transform:scaleX(1)} }
+.hero p { font-size:1.1rem; line-height:1.75; color:var(--text-muted); max-width:480px; margin-bottom:2.5rem; }
+.hero-actions { display:flex; gap:1rem; flex-wrap:wrap; }
+
+/* ─── BUTTONS ─── */
+.btn-primary { background:var(--terracotta); color:white; padding:0.85rem 2rem; border-radius:32px; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:600; transition:all 0.25s; display:inline-flex; align-items:center; gap:8px; text-decoration:none; box-shadow:0 4px 20px rgba(196,85,42,0.3); }
+.btn-primary:hover { background:var(--terracotta-light); transform:translateY(-2px); box-shadow:0 8px 28px rgba(196,85,42,0.4); }
+.btn-secondary { background:transparent; color:var(--charcoal); padding:0.85rem 2rem; border-radius:32px; border:1.5px solid rgba(28,24,16,0.2); cursor:pointer; font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:500; transition:all 0.25s; display:inline-flex; align-items:center; gap:8px; text-decoration:none; }
+.btn-secondary:hover { border-color:var(--terracotta); color:var(--terracotta); }
+
+/* ─── HERO CARD VISUAL ─── */
+.hero-visual { position:relative; display:flex; align-items:center; justify-content:center; }
+.hero-card-stack { position:relative; width:360px; height:420px; }
+.hero-card { position:absolute; background:white; border-radius:20px; box-shadow:var(--shadow-lg); padding:1.5rem; border:1px solid rgba(0,0,0,0.06); animation:cardFloat 3s ease-in-out infinite; }
+.hero-card:nth-child(1) { top:0; left:0; right:0; animation-delay:0s; }
+.hero-card:nth-child(2) { top:80px; left:-20px; right:-20px; animation-delay:1s; background:linear-gradient(135deg,var(--terracotta),#9E3A18); color:white; }
+.hero-card:nth-child(3) { top:200px; left:10px; right:10px; animation-delay:2s; }
+@keyframes cardFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+.card-label { font-size:0.7rem; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:0.4rem; }
+.hero-card:nth-child(2) .card-label { color:rgba(255,255,255,0.7); }
+.card-title { font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:700; margin-bottom:0.8rem; }
+.progress-bar { background:rgba(0,0,0,0.08); border-radius:999px; height:8px; overflow:hidden; }
+.hero-card:nth-child(2) .progress-bar { background:rgba(255,255,255,0.2); }
+.progress-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--gold),var(--gold-light)); width:0; animation:progressFill 1.5s 1s forwards; }
+@keyframes progressFill { to{width:var(--w)} }
+.card-stat { font-size:2rem; font-weight:700; color:var(--terracotta); }
+.hero-card:nth-child(2) .card-stat { color:var(--gold-light); }
+.card-meta { font-size:0.8rem; color:var(--text-muted); }
+.hero-card:nth-child(2) .card-meta { color:rgba(255,255,255,0.75); }
+
+/* ─── STATS BAR ─── */
+.stats-bar { background:var(--charcoal); padding:1.5rem 2rem; display:flex; justify-content:center; gap:4rem; flex-wrap:wrap; }
+.stat-item { text-align:center; }
+.stat-num { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; color:var(--gold); }
+.stat-label { font-size:0.8rem; color:rgba(255,255,255,0.6); margin-top:2px; }
+
+/* ─── SECTIONS ─── */
+.section { max-width:1100px; margin:5rem auto; padding:0 2rem; }
+.section-center { text-align:center; margin-bottom:3rem; }
+.section-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(196,85,42,0.10); border:1px solid rgba(196,85,42,0.20); padding:0.35rem 0.85rem; border-radius:24px; font-size:0.78rem; font-weight:600; color:var(--terracotta); letter-spacing:0.05em; text-transform:uppercase; margin-bottom:0.75rem; }
+.section-title { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:800; margin-top:0.5rem; }
+
+/* ─── FEATURES GRID ─── */
+.features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.5rem; }
+.feature-card { background:white; border-radius:20px; padding:2rem; border:1px solid var(--border); box-shadow:0 2px 12px rgba(0,0,0,0.04); transition:transform 0.2s,box-shadow 0.2s; }
+.feature-card:hover { transform:translateY(-4px); box-shadow:var(--shadow); }
+.feature-card.featured { background:var(--terracotta); color:white; }
+.feature-icon { font-size:2.2rem; margin-bottom:1rem; }
+.feature-card h3 { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; margin-bottom:0.6rem; }
+.feature-card p { font-size:0.88rem; line-height:1.7; opacity:0.85; }
+
+/* ─── HOW IT WORKS ─── */
+.steps-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:2rem; }
+.step-card { background:white; border-radius:20px; padding:2rem; border:1px solid var(--border); text-align:center; box-shadow:0 2px 12px rgba(0,0,0,0.04); position:relative; }
+.step-num { width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,var(--terracotta),var(--gold)); color:white; font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:700; display:flex; align-items:center; justify-content:center; margin:0 auto 1.25rem; }
+.step-card h3 { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; margin-bottom:0.6rem; }
+.step-card p { font-size:0.88rem; color:var(--text-muted); line-height:1.7; }
+
+/* ─── TESTIMONIALS ─── */
+.testimonials-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem; }
+.testimonial-card { background:white; border-radius:20px; padding:2rem; border:1px solid var(--border); box-shadow:0 2px 12px rgba(0,0,0,0.04); }
+.stars { color:var(--gold); font-size:1rem; margin-bottom:1rem; letter-spacing:2px; }
+.testimonial-text { font-size:0.9rem; line-height:1.75; color:var(--charcoal); font-style:italic; margin-bottom:1.5rem; }
+.testimonial-author { display:flex; align-items:center; gap:0.75rem; }
+.author-avatar { width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,var(--terracotta),var(--gold)); display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:0.9rem; flex-shrink:0; }
+.author-name { font-weight:600; font-size:0.88rem; }
+.author-meta { font-size:0.78rem; color:var(--text-muted); }
+
+/* ─── PRICING ─── */
+.pricing-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem; max-width:960px; margin:0 auto; }
+.pricing-card { background:white; border-radius:24px; padding:2.5rem 2rem; border:2px solid var(--border); transition:all 0.3s; position:relative; }
+.pricing-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); }
+.pricing-card.popular { border-color:var(--terracotta); box-shadow:0 0 0 4px rgba(196,85,42,0.08); }
+.popular-badge { position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:var(--terracotta); color:white; padding:0.3rem 1.25rem; border-radius:20px; font-size:0.75rem; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; white-space:nowrap; }
+.plan-name { font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:0.5rem; }
+.plan-price { font-family:'Playfair Display',serif; font-size:2.8rem; font-weight:900; color:var(--charcoal); line-height:1; }
+.plan-price span { font-size:1rem; font-weight:500; color:var(--text-muted); }
+.plan-desc { font-size:0.88rem; color:var(--text-muted); margin:0.75rem 0 1.5rem; line-height:1.6; }
+.plan-features { list-style:none; margin-bottom:2rem; }
+.plan-features li { padding:0.45rem 0; font-size:0.88rem; display:flex; align-items:flex-start; gap:8px; border-bottom:1px solid rgba(0,0,0,0.05); }
+.plan-features li:last-child { border-bottom:none; }
+.plan-features li::before { content:'✓'; color:var(--forest-mid); font-weight:700; flex-shrink:0; margin-top:1px; }
+.plan-features li.no::before { content:'✕'; color:rgba(0,0,0,0.2); }
+.plan-features li.no { opacity:0.5; }
+.plan-btn { width:100%; padding:0.85rem; border-radius:14px; font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:700; cursor:pointer; transition:all 0.2s; border:2px solid var(--terracotta); }
+.plan-btn-primary { background:var(--terracotta); color:white; }
+.plan-btn-primary:hover { background:var(--terracotta-light); }
+.plan-btn-outline { background:transparent; color:var(--terracotta); }
+.plan-btn-outline:hover { background:rgba(196,85,42,0.08); }
+
+/* ─── FOOTER ─── */
+footer { background:var(--charcoal); color:white; padding:4rem 2rem 2rem; }
+.footer-grid { max-width:1100px; margin:0 auto; display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:3rem; margin-bottom:3rem; }
+.footer-brand p { font-size:0.88rem; opacity:0.6; line-height:1.7; margin-top:0.75rem; max-width:280px; }
+.footer-col h4 { font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.1em; opacity:0.5; margin-bottom:1rem; }
+.footer-col a { display:block; font-size:0.88rem; opacity:0.7; margin-bottom:0.5rem; text-decoration:none; color:white; cursor:pointer; transition:opacity 0.2s; }
+.footer-col a:hover { opacity:1; color:var(--gold-light); }
+.footer-bottom { max-width:1100px; margin:0 auto; border-top:1px solid rgba(255,255,255,0.1); padding-top:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+.footer-bottom p { font-size:0.82rem; opacity:0.5; }
+.footer-legal { display:flex; gap:1.5rem; }
+.footer-legal a { font-size:0.82rem; opacity:0.5; text-decoration:none; color:white; cursor:pointer; transition:opacity 0.2s; }
+.footer-legal a:hover { opacity:0.9; }
+
+/* ─── APP LAYOUT ─── */
+.app-layout { display:grid; grid-template-columns:260px 1fr; min-height:calc(100vh - 68px); margin-top:68px; }
+.sidebar { background:var(--charcoal); padding:1.5rem 1rem; position:fixed; top:68px; left:0; width:260px; height:calc(100vh - 68px); overflow-y:auto; }
+.sidebar-section { margin-bottom:2rem; }
+.sidebar-section-title { font-size:0.68rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.35); padding:0 0.75rem; margin-bottom:0.5rem; }
+.sidebar-link { display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:10px; text-decoration:none; font-size:0.875rem; font-weight:500; color:rgba(255,255,255,0.65); transition:all 0.2s; cursor:pointer; border:none; background:none; width:100%; text-align:left; }
+.sidebar-link:hover { background:rgba(255,255,255,0.07); color:white; }
+.sidebar-link.active { background:var(--terracotta); color:white; }
+.sidebar-link .icon { font-size:1rem; width:20px; }
+.plan-indicator { font-size:0.68rem; background:rgba(212,160,23,0.25); color:var(--gold-light); padding:0.15rem 0.5rem; border-radius:10px; margin-left:auto; }
+.main-content { margin-left:260px; padding:2rem; min-height:calc(100vh - 68px); }
+
+/* ─── DASHBOARD WIDGETS ─── */
+.dashboard-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:2rem; flex-wrap:wrap; gap:1rem; }
+.page-title { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; }
+.page-subtitle { font-size:0.9rem; color:var(--text-muted); margin-top:4px; }
+.kpi-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1.25rem; margin-bottom:2rem; }
+.kpi-card { background:white; border-radius:16px; padding:1.5rem; border:1px solid var(--border); box-shadow:0 2px 12px rgba(0,0,0,0.04); transition:transform 0.2s; }
+.kpi-card:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+.kpi-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; margin-bottom:1rem; }
+.kpi-icon.orange{background:rgba(196,85,42,0.12)} .kpi-icon.gold{background:rgba(212,160,23,0.12)} .kpi-icon.green{background:rgba(45,80,22,0.12)} .kpi-icon.blue{background:rgba(37,99,235,0.1)}
+.kpi-value { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; }
+.kpi-label { font-size:0.82rem; color:var(--text-muted); margin-top:3px; }
+
+/* ─── AI SECTION ─── */
+.ai-section { background:linear-gradient(135deg,var(--charcoal) 0%,#2D1F0A 100%); border-radius:24px; padding:2.5rem; position:relative; overflow:hidden; margin-bottom:2rem; }
+.ai-section::before { content:'🌍'; position:absolute; right:2rem; top:50%; transform:translateY(-50%); font-size:8rem; opacity:0.06; pointer-events:none; }
+.ai-title { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; color:white; margin-bottom:0.5rem; }
+.ai-subtitle { color:rgba(255,255,255,0.6); font-size:0.9rem; margin-bottom:2rem; }
+.ai-form { display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:1rem; align-items:end; }
+.form-group label { display:block; font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:rgba(255,255,255,0.55); margin-bottom:0.5rem; }
+.form-control { width:100%; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:10px; padding:0.7rem 1rem; color:white; font-family:'DM Sans',sans-serif; font-size:0.9rem; transition:all 0.2s; outline:none; }
+.form-control::placeholder{color:rgba(255,255,255,0.3)} .form-control:focus{border-color:var(--gold);background:rgba(255,255,255,0.12)} .form-control option{background:var(--charcoal)}
+.btn-ai { background:linear-gradient(135deg,var(--gold),var(--gold-light)); color:var(--charcoal); padding:0.7rem 1.5rem; border-radius:10px; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:0.9rem; font-weight:700; transition:all 0.2s; white-space:nowrap; }
+.btn-ai:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(212,160,23,0.4)}
+.ai-result { display:none; margin-top:1.5rem; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:16px; padding:1.5rem; }
+.ai-result.show{display:block;animation:fadeIn 0.4s ease}
+.result-score-row { display:flex; align-items:center; gap:2rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+.score-circle { width:100px; height:100px; border-radius:50%; border:4px solid var(--gold); display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0; }
+.score-num { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; color:var(--gold-light); line-height:1; }
+.score-label { font-size:0.65rem; color:rgba(255,255,255,0.5); }
+.result-insights { flex:1; }
+.result-insights h4 { color:white; font-weight:600; margin-bottom:0.5rem; }
+.tag-list { display:flex; flex-wrap:wrap; gap:0.5rem; }
+.tag { padding:0.3rem 0.75rem; border-radius:20px; font-size:0.78rem; font-weight:500; }
+.tag-green{background:rgba(139,175,94,0.2);color:#8BAF5E} .tag-orange{background:rgba(196,85,42,0.25);color:#E8734A}
+
+/* ─── SECTION HEADER ─── */
+.section-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; }
+.section-title-sm { font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:700; }
+
+/* ─── UNI CARDS ─── */
+.uni-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.25rem; }
+.uni-card { background:white; border-radius:18px; border:1px solid var(--border); overflow:hidden; transition:all 0.25s; cursor:pointer; }
+.uni-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.uni-card-header { background:linear-gradient(135deg,var(--forest),var(--forest-mid)); padding:1.25rem; display:flex; justify-content:space-between; align-items:flex-start; }
+.uni-flag{font-size:2rem}
+.uni-rank { background:rgba(255,255,255,0.15); color:white; padding:0.2rem 0.6rem; border-radius:20px; font-size:0.75rem; font-weight:600; }
+.uni-card-body{padding:1.25rem}
+.uni-name{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;margin-bottom:0.3rem}
+.uni-country{font-size:0.82rem;color:var(--text-muted);margin-bottom:1rem}
+.uni-stats{display:flex;gap:1rem}
+.uni-stat{text-align:center}
+.uni-stat-val{font-size:1rem;font-weight:700;color:var(--terracotta)}
+.uni-stat-label{font-size:0.7rem;color:var(--text-muted)}
+.africa-score{display:flex;align-items:center;gap:5px;margin-top:0.75rem;font-size:0.8rem;color:var(--forest-mid);font-weight:600}
+.africa-dots{display:flex;gap:3px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sage)}
+.dot.empty{background:rgba(0,0,0,0.1)}
+.uni-card-footer{padding:0.75rem 1.25rem;background:var(--cream);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+
+/* ─── BUTTONS SM ─── */
+.btn-sm{padding:0.4rem 1rem;border-radius:20px;font-size:0.8rem;font-weight:600;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.btn-sm-primary{background:var(--terracotta);color:white} .btn-sm-primary:hover{background:var(--terracotta-light)}
+.btn-sm-outline{background:transparent;color:var(--terracotta);border:1px solid var(--terracotta)} .btn-sm-outline:hover{background:rgba(196,85,42,0.08)}
+
+/* ─── PROFILE ─── */
+.profile-layout{display:grid;grid-template-columns:280px 1fr;gap:2rem}
+.profile-sidebar-card{background:white;border-radius:20px;border:1px solid var(--border);padding:2rem;text-align:center;height:fit-content;box-shadow:0 2px 12px rgba(0,0,0,0.04);position:sticky;top:88px}
+.avatar{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--terracotta),var(--gold));display:flex;align-items:center;justify-content:center;font-size:2rem;color:white;margin:0 auto 1rem;font-family:'Playfair Display',serif;font-weight:700}
+.profile-name{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;margin-bottom:0.25rem}
+.profile-country{font-size:0.85rem;color:var(--text-muted);margin-bottom:1.5rem}
+.profile-completion{margin-bottom:1.5rem}
+.completion-label{font-size:0.8rem;font-weight:600;margin-bottom:0.5rem;display:flex;justify-content:space-between}
+.completion-bar{background:rgba(0,0,0,0.08);border-radius:99px;height:8px;overflow:hidden}
+.completion-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--terracotta),var(--gold));width:65%}
+.form-card{background:white;border-radius:20px;border:1px solid var(--border);padding:2rem;margin-bottom:1.25rem;box-shadow:0 2px 12px rgba(0,0,0,0.04)}
+.form-card-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-grid.three{grid-template-columns:1fr 1fr 1fr}
+.full-width{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:0.8rem;font-weight:600;color:var(--brown)}
+.field input,.field select,.field textarea{padding:0.65rem 0.9rem;border:1.5px solid rgba(0,0,0,0.12);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.9rem;color:var(--charcoal);background:white;transition:border-color 0.2s,box-shadow 0.2s;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--terracotta);box-shadow:0 0 0 3px rgba(196,85,42,0.12)}
+.field textarea{resize:vertical;min-height:100px}
+.btn-save{background:var(--terracotta);color:white;padding:0.8rem 2.5rem;border-radius:12px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:600;transition:all 0.2s}
+.btn-save:hover{background:var(--terracotta-light);transform:translateY(-1px);box-shadow:0 6px 20px rgba(196,85,42,0.3)}
+
+/* ─── TRACKER TABLE ─── */
+.tracker-table{background:white;border-radius:20px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.04)}
+.tracker-table table{width:100%;border-collapse:collapse}
+.tracker-table th{background:var(--cream);padding:0.85rem 1.25rem;text-align:left;font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);border-bottom:1px solid var(--border)}
+.tracker-table td{padding:1rem 1.25rem;border-bottom:1px solid rgba(0,0,0,0.04);font-size:0.88rem}
+.tracker-table tr:last-child td{border-bottom:none}
+.tracker-table tr:hover td{background:rgba(253,246,233,0.6)}
+.status-badge{padding:0.3rem 0.75rem;border-radius:20px;font-size:0.75rem;font-weight:600;display:inline-block}
+.status-submitted{background:rgba(37,99,235,0.1);color:#2563EB}
+.status-accepted{background:rgba(45,80,22,0.12);color:var(--forest-mid)}
+.status-rejected{background:rgba(196,85,42,0.12);color:var(--terracotta)}
+.status-draft{background:rgba(0,0,0,0.06);color:var(--text-muted)}
+.status-under_review{background:rgba(212,160,23,0.12);color:#A07A10}
+
+/* ─── SEARCH BAR ─── */
+.search-bar-wrap{display:flex;gap:0.75rem;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap}
+.search-input{flex:1;min-width:200px;padding:0.7rem 1rem 0.7rem 2.75rem;border:1.5px solid rgba(0,0,0,0.12);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;transition:all 0.2s;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%237A6A55' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") 0.75rem center/18px no-repeat}
+.search-input:focus{border-color:var(--terracotta);box-shadow:0 0 0 3px rgba(196,85,42,0.12)}
+.filter-chip{padding:0.5rem 1rem;border-radius:20px;border:1px solid rgba(0,0,0,0.12);background:white;font-family:'DM Sans',sans-serif;font-size:0.83rem;font-weight:500;cursor:pointer;transition:all 0.2s;color:var(--charcoal)}
+.filter-chip:hover,.filter-chip.active{border-color:var(--terracotta);background:rgba(196,85,42,0.08);color:var(--terracotta)}
+
+/* ─── MODAL ─── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(28,24,16,0.6);backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:white;border-radius:24px;padding:2.5rem;width:min(500px,95vw);box-shadow:var(--shadow-lg);animation:modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);max-height:90vh;overflow-y:auto}
+.modal-lg{width:min(720px,95vw)}
+@keyframes modalIn{from{transform:scale(0.9) translateY(20px);opacity:0}}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;margin-bottom:0.4rem}
+.modal-sub{color:var(--text-muted);font-size:0.9rem;margin-bottom:2rem}
+.modal-field{margin-bottom:1rem}
+.modal-field label{display:block;font-size:0.82rem;font-weight:600;color:var(--brown);margin-bottom:6px}
+.modal-field input,.modal-field select{width:100%;padding:0.75rem 1rem;border:1.5px solid rgba(0,0,0,0.12);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:0.95rem;outline:none;transition:all 0.2s}
+.modal-field input:focus,.modal-field select:focus{border-color:var(--terracotta);box-shadow:0 0 0 3px rgba(196,85,42,0.12)}
+.modal-btn{width:100%;padding:0.9rem;background:var(--terracotta);color:white;border:none;border-radius:14px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;margin-top:0.5rem;transition:all 0.2s}
+.modal-btn:hover{background:var(--terracotta-light)}
+.modal-btn:disabled{opacity:0.6;cursor:not-allowed}
+.modal-toggle{text-align:center;margin-top:1.25rem;font-size:0.88rem}
+.modal-toggle a{color:var(--terracotta);cursor:pointer;font-weight:600}
+.modal-close-btn{float:right;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-muted);margin-left:1rem;margin-top:-0.25rem;transition:color 0.2s}
+.modal-close-btn:hover{color:var(--charcoal)}
+
+/* GDPR Checkbox */
+.gdpr-row{display:flex;align-items:flex-start;gap:10px;margin:1rem 0;font-size:0.83rem;color:var(--text-muted);line-height:1.5}
+.gdpr-row input[type=checkbox]{width:16px;height:16px;flex-shrink:0;margin-top:2px;accent-color:var(--terracotta);cursor:pointer}
+.gdpr-row a{color:var(--terracotta);cursor:pointer;font-weight:600}
+
+/* Legal Modal Content */
+.legal-content{font-size:0.9rem;line-height:1.8;color:var(--charcoal)}
+.legal-content h2{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;margin:1.5rem 0 0.75rem;color:var(--terracotta)}
+.legal-content h3{font-size:1rem;font-weight:700;margin:1.25rem 0 0.5rem}
+.legal-content p{margin-bottom:0.75rem;color:#4A3F30}
+.legal-content ul{padding-left:1.5rem;margin-bottom:0.75rem}
+.legal-content ul li{margin-bottom:0.3rem}
+
+/* ─── MISC ─── */
+.scholarship-badge{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--charcoal);padding:0.2rem 0.55rem;border-radius:6px;font-size:0.72rem;font-weight:700}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid rgba(255,255,255,0.3);border-top-color:var(--gold);border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast-container{position:fixed;bottom:2rem;right:2rem;z-index:2000;display:flex;flex-direction:column;gap:0.75rem}
+.toast{background:var(--charcoal);color:white;padding:0.9rem 1.25rem;border-radius:12px;font-size:0.9rem;max-width:320px;box-shadow:var(--shadow-lg);animation:slideInRight 0.3s ease;display:flex;align-items:center;gap:8px}
+.toast.success{border-left:4px solid var(--sage)} .toast.error{border-left:4px solid var(--terracotta)}
+@keyframes slideInRight{from{transform:translateX(100px);opacity:0}}
+.divider{height:1px;background:var(--border);margin:1.5rem 0}
+.hidden{display:none!important}
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--text-muted)}
+.empty-state .empty-icon{font-size:3.5rem;margin-bottom:1rem}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;text-align:center;padding-top:100px}
+  .hero-visual{display:none}
+  .app-layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .main-content{margin-left:0}
+  .ai-form{grid-template-columns:1fr 1fr}
+  .profile-layout{grid-template-columns:1fr}
+  .form-grid.three{grid-template-columns:1fr 1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .hero h1{font-size:2.2rem}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .ai-form{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .pricing-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div style="background:#fff3cd;color:#5c4500;text-align:center;padding:8px;font:14px sans-serif">Demo only: results, pricing and legal text are placeholders.</div>
+
+<div class="hero-bg"></div>
+
+<!-- ─── COOKIE BANNER ─── -->
+<div class="cookie-banner" id="cookie-banner">
+  <p>🍪 We use cookies to personalise your experience and analyse site traffic. By continuing, you agree to our <a onclick="openLegal('privacy')">Privacy Policy</a>. Your data is never sold.</p>
+  <div class="cookie-btns">
+    <button class="btn-cookie-decline" onclick="dismissCookie()">Decline</button>
+    <button class="btn-cookie-accept" onclick="acceptCookie()">Accept All</button>
+  </div>
+</div>
+
+<!-- ─── NAVIGATION ─── -->
+<nav>
+  <a class="nav-logo" onclick="showPage('landing')">
+    <div class="nav-logo-icon">🌍</div>
+    EduBridge
+  </a>
+  <ul class="nav-links" id="nav-public">
+    <li><a onclick="scrollToSection('features')">Features</a></li>
+    <li><a onclick="scrollToSection('pricing')">Pricing</a></li>
+    <li><a onclick="showPage('landing');setTimeout(()=>scrollToSection('testimonials'),100)">Stories</a></li>
+    <li><a onclick="openModal('login')">Sign In</a></li>
+    <li><a onclick="openModal('register')" class="nav-cta">Get Started Free</a></li>
+  </ul>
+  <ul class="nav-links hidden" id="nav-authed">
+    <li><a onclick="showDashboard('dashboard')">Dashboard</a></li>
+    <li><span style="font-size:0.88rem;color:var(--text-muted)">Welcome, <strong id="nav-user-name">Student</strong></span></li>
+    <li><a onclick="handleLogout()" style="color:var(--terracotta)">Sign Out</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PAGE: LANDING                                          -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="page active" id="page-landing">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="hero-badge">✨ AI-Powered University Matching</div>
+      <h1>Your Gateway From<br/><em>Africa to the World</em></h1>
+      <p>EduBridge uses artificial intelligence to connect African students with the right international universities, calculate your real admission success rate, and guide you every step of the way.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="openModal('register')">🚀 Start Free Today</button>
+        <button class="btn-secondary" onclick="scrollToSection('pricing')">💰 See Pricing</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card-stack">
+        <div class="hero-card">
+          <div class="card-label">Admission Success Rate</div>
+          <div class="card-title">University of Toronto — Computer Science</div>
+          <div class="card-stat">78%</div>
+          <div class="card-meta">Based on your GPA 3.8 & IELTS 7.5</div>
+          <div style="margin-top:1rem"><div class="progress-bar"><div class="progress-fill" style="--w:78%"></div></div></div>
+        </div>
+        <div class="hero-card">
+          <div class="card-label">Your Top Match</div>
+          <div class="card-title">TU Berlin — Engineering</div>
+          <div class="card-stat">92%</div>
+          <div class="card-meta">Africa-friendly · Full scholarship available</div>
+        </div>
+        <div class="hero-card">
+          <div class="card-label">Applications Tracked</div>
+          <div style="display:flex;gap:1.5rem;align-items:center">
+            <div><div class="card-stat" style="color:var(--forest-mid)">3</div><div class="card-meta">In Review</div></div>
+            <div><div class="card-stat" style="color:var(--gold)">1</div><div class="card-meta">Accepted ✓</div></div>
+            <div><div class="card-stat">5</div><div class="card-meta">Shortlisted</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num">15,000+</div><div class="stat-label">African Students Helped</div></div>
+    <div class="stat-item"><div class="stat-num">2,400+</div><div class="stat-label">Partner Universities</div></div>
+    <div class="stat-item"><div class="stat-num">68%</div><div class="stat-label">Average Success Rate</div></div>
+    <div class="stat-item"><div class="stat-num">54</div><div class="stat-label">African Countries</div></div>
+  </div>
+
+  <!-- FEATURES -->
+  <div id="features"></div>
+  <div class="section">
+    <div class="section-center">
+      <div class="section-badge">What We Offer</div>
+      <div class="section-title">Everything You Need to Study Abroad</div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>AI Admission Calculator</h3>
+        <p>Our AI engine analyses your academic profile against each university's requirements and returns an estimated success score with personalised improvement tips.</p>
+      </div>
+      <div class="feature-card featured">
+        <div class="feature-icon">🌍</div>
+        <h3>Africa-Friendly Score</h3>
+        <p>Every university in our database is rated on a 10-point Africa-Friendliness scale — based on African student enrolment, scholarship availability, and visa success rates.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3>Application Tracker</h3>
+        <p>Track every application from draft to decision. Set reminders for deadlines, update statuses, and see your full portfolio at a glance in one clean dashboard.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✍️</div>
+        <h3>AI Essay Feedback</h3>
+        <p>Paste your personal statement and get instant AI feedback on structure, clarity, impact, and cultural authenticity — plus specific line-by-line edits to strengthen it.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎓</div>
+        <h3>Scholarship Finder</h3>
+        <p>A planned feature to help African students find scholarships such as DAAD, Mastercard Foundation, Commonwealth and Chevening.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Security Basics</h3>
+        <p>Password hashing, JWT authentication and rate limiting in the backend.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div style="background:var(--cream); padding:5rem 2rem; margin:0;">
+    <div style="max-width:1100px;margin:0 auto">
+      <div class="section-center">
+        <div class="section-badge">How It Works</div>
+        <div class="section-title">Three Steps to Your Dream University</div>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card"><div class="step-num">1</div><h3>Build Your Profile</h3><p>Enter your academic background, test scores, work experience, and target goals. Takes only 10 minutes to complete.</p></div>
+        <div class="step-card"><div class="step-num">2</div><h3>AI Calculates Your Odds</h3><p>Our AI analyses your profile against every university's requirements and returns an estimated admission probability with specific recommendations.</p></div>
+        <div class="step-card"><div class="step-num">3</div><h3>Apply with Confidence</h3><p>Track your applications, get essay feedback, find scholarships, and celebrate your acceptance with a supportive community behind you.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div id="testimonials"></div>
+  <div class="section">
+    <div class="section-center">
+      <div class="section-badge">Student Stories</div>
+      <div class="section-title">Africans Studying the World Over</div>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"EduBridge told me my profile had a 71% chance at TU Berlin. I was sceptical, but applied anyway. I got in — with a DAAD scholarship. This platform changed my life."</p>
+        <div class="testimonial-author"><div class="author-avatar">KA</div><div><div class="author-name">Kwame Asante</div><div class="author-meta">🇬🇭 Ghana → MSc Engineering, TU Berlin 🇩🇪</div></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"The AI essay feedback feature rewrote my personal statement from a 4/10 to an 8/10 according to the AI itself. I applied to 5 universities and got 3 acceptance letters."</p>
+        <div class="testimonial-author"><div class="author-avatar">AO</div><div><div class="author-name">Amina Okonkwo</div><div class="author-meta">🇳🇬 Nigeria → LLM Law, Leiden University 🇳🇱</div></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"As a first-generation university student in Kenya, I had no guidance. EduBridge was my counsellor, my advisor, and my cheerleader — all in one platform."</p>
+        <div class="testimonial-author"><div class="author-avatar">FM</div><div><div class="author-name">Faith Mwangi</div><div class="author-meta">🇰🇪 Kenya → BSc Computer Science, Univ. of Edinburgh 🇬🇧</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICING -->
+  <div id="pricing"></div>
+  <div style="background:var(--cream); padding:5rem 2rem;">
+    <div style="max-width:1100px;margin:0 auto">
+      <div class="section-center">
+        <div class="section-badge">Simple Pricing</div>
+        <div class="section-title">Start Free. Upgrade When Ready.</div>
+        <p style="color:var(--text-muted);margin-top:0.75rem;font-size:0.95rem">No hidden fees. Cancel anytime. Student discounts available.</p>
+      </div>
+      <div class="pricing-grid">
+        <!-- Free -->
+        <div class="pricing-card">
+          <div class="plan-name">Free Forever</div>
+          <div class="plan-price">$0<span>/month</span></div>
+          <div class="plan-desc">Perfect for getting started and exploring your options.</div>
+          <ul class="plan-features">
+            <li>3 AI admission analyses/month</li>
+            <li>Browse 100+ universities</li>
+            <li>Basic profile builder</li>
+            <li>Track up to 3 applications</li>
+            <li class="no">Essay AI feedback</li>
+            <li class="no">University match algorithm</li>
+            <li class="no">Scholarship finder</li>
+            <li class="no">Priority email support</li>
+          </ul>
+          <button class="plan-btn plan-btn-outline" onclick="openModal('register')">Get Started Free</button>
+        </div>
+        <!-- Pro -->
+        <div class="pricing-card popular">
+          <div class="popular-badge">⭐ Most Popular</div>
+          <div class="plan-name">Pro Student</div>
+          <div class="plan-price">$12<span>/month</span></div>
+          <div class="plan-desc">Everything you need to maximise your admission chances.</div>
+          <ul class="plan-features">
+            <li>Unlimited AI analyses</li>
+            <li>Full 2,400+ university database</li>
+            <li>Complete profile builder</li>
+            <li>Unlimited application tracking</li>
+            <li>AI essay feedback (unlimited)</li>
+            <li>Smart university matching</li>
+            <li>Full scholarship finder</li>
+            <li>Priority email support</li>
+          </ul>
+          <button class="plan-btn plan-btn-primary" onclick="openModal('register')">Start Pro — $12/mo</button>
+        </div>
+        <!-- Enterprise -->
+        <div class="pricing-card">
+          <div class="plan-name">School / NGO</div>
+          <div class="plan-price">$99<span>/month</span></div>
+          <div class="plan-desc">For schools, universities, and education NGOs managing multiple students.</div>
+          <ul class="plan-features">
+            <li>Up to 50 student accounts</li>
+            <li>Counsellor dashboard</li>
+            <li>Bulk profile management</li>
+            <li>Analytics & success reports</li>
+            <li>All Pro features per student</li>
+            <li>White-label option available</li>
+            <li>Dedicated account manager</li>
+            <li>Custom API access</li>
+          </ul>
+          <button class="plan-btn plan-btn-outline" onclick="showToast('📧 Contact us at hello@edubridge.africa for enterprise pricing','success')">Contact Sales</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="color:white;margin-bottom:0.5rem">
+          <div class="nav-logo-icon">🌍</div>
+          EduBridge Africa
+        </div>
+        <p>Bridging the gap between African talent and global opportunity. Built with love for 54 countries and every student who dares to dream beyond borders.</p>
+        <div style="margin-top:1.5rem;display:flex;gap:1rem">
+          <span style="font-size:1.3rem;cursor:pointer" title="Twitter">𝕏</span>
+          <span style="font-size:1.3rem;cursor:pointer" title="LinkedIn">in</span>
+          <span style="font-size:1.3rem;cursor:pointer" title="Instagram">📸</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <a onclick="openModal('register')">Get Started</a>
+        <a onclick="scrollToSection('pricing')">Pricing</a>
+        <a onclick="scrollToSection('features')">Features</a>
+        <a onclick="scrollToSection('testimonials')">Student Stories</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a onclick="showToast('📧 support@edubridge.africa','success')">Contact Us</a>
+        <a onclick="showToast('📚 Help centre coming soon','success')">Help Centre</a>
+        <a onclick="showToast('📘 Docs coming soon','success')">API Docs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a onclick="openLegal('terms')">Terms of Service</a>
+        <a onclick="openLegal('privacy')">Privacy Policy</a>
+        <a onclick="openLegal('cookies')">Cookie Policy</a>
+        <a onclick="openLegal('gdpr')">GDPR Rights</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 EduBridge Africa. All rights reserved. Registered in Nigeria.</p>
+      <div class="footer-legal">
+        <a onclick="openLegal('terms')">Terms</a>
+        <a onclick="openLegal('privacy')">Privacy</a>
+        <a onclick="openLegal('cookies')">Cookies</a>
+      </div>
+    </div>
+  </footer>
+
+</div><!-- /page-landing -->
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PAGE: APP DASHBOARD                                    -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="page" id="page-app">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Main</div>
+        <button class="sidebar-link active" id="sb-dashboard" onclick="showDashboard('dashboard')"><span class="icon">📊</span> Dashboard</button>
+        <button class="sidebar-link" id="sb-ai" onclick="showDashboard('ai')"><span class="icon">🤖</span> AI Calculator</button>
+        <button class="sidebar-link" id="sb-universities" onclick="showDashboard('unis')"><span class="icon">🏛️</span> Universities</button>
+        <button class="sidebar-link" id="sb-applications" onclick="showDashboard('applications')"><span class="icon">📁</span> My Applications</button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Account</div>
+        <button class="sidebar-link" id="sb-profile" onclick="showDashboard('profile')"><span class="icon">👤</span> My Profile</button>
+        <button class="sidebar-link" onclick="scrollToSection('pricing');showPage('landing')"><span class="icon">⭐</span> Upgrade to Pro<span class="plan-indicator">FREE</span></button>
+        <button class="sidebar-link" onclick="handleLogout()"><span class="icon">🚪</span> Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- DASHBOARD -->
+      <div id="dash-dashboard">
+        <div class="dashboard-header">
+          <div><div class="page-title">Welcome back, <span id="dash-name">Amara</span> 👋</div><div class="page-subtitle">Here's your application overview</div></div>
+          <button class="btn-primary" onclick="showDashboard('ai')" style="padding:0.65rem 1.4rem;font-size:0.88rem">🤖 Run AI Analysis</button>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-icon orange">🏛️</div><div class="kpi-value">12</div><div class="kpi-label">Universities Shortlisted</div></div>
+          <div class="kpi-card"><div class="kpi-icon gold">📋</div><div class="kpi-value">4</div><div class="kpi-label">Applications Submitted</div></div>
+          <div class="kpi-card"><div class="kpi-icon green">✅</div><div class="kpi-value">1</div><div class="kpi-label">Acceptance Received</div></div>
+          <div class="kpi-card"><div class="kpi-icon blue">📈</div><div class="kpi-value">73%</div><div class="kpi-label">Avg. Success Rate</div></div>
+        </div>
+        <div class="ai-section">
+          <div class="ai-title">🤖 Quick AI Admission Calculator</div>
+          <div class="ai-subtitle">Get real-time admission probability powered by GPT-4</div>
+          <div class="ai-form">
+            <div class="form-group"><label>Target University</label>
+              <select class="form-control" id="ai-university">
+                <option value="">Select university...</option>
+                <option value="toronto">University of Toronto</option>
+                <option value="berlin">TU Berlin</option>
+                <option value="melbourne">Univ. of Melbourne</option>
+                <option value="mcgill">McGill University</option>
+                <option value="leiden">Leiden University</option>
+                <option value="cape_town">Univ. of Cape Town</option>
+                <option value="edinburgh">Univ. of Edinburgh</option>
+                <option value="delft">TU Delft</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Your GPA</label><input type="number" class="form-control" id="ai-gpa" placeholder="e.g. 3.8" min="0" max="4.0" step="0.1"/></div>
+            <div class="form-group"><label>IELTS / TOEFL</label><input type="number" class="form-control" id="ai-ielts" placeholder="IELTS e.g. 7.5" min="0" max="9" step="0.5"/></div>
+            <button class="btn-ai" id="ai-btn" onclick="runAIDemo()"><span id="ai-btn-text">⚡ Analyse</span></button>
+          </div>
+          <div class="ai-result" id="ai-result">
+            <div class="result-score-row">
+              <div class="score-circle"><div class="score-num" id="result-score">—</div><div class="score-label">Success %</div></div>
+              <div class="result-insights">
+                <h4 id="result-uni-name" style="color:var(--gold-light);font-size:1.1rem;margin-bottom:0.75rem">—</h4>
+                <div class="tag-list" id="result-strengths"></div>
+              </div>
+            </div>
+            <div class="divider" style="border-color:rgba(255,255,255,0.1);margin:1rem 0"></div>
+            <div style="color:rgba(255,255,255,0.85);font-size:0.88rem;line-height:1.7" id="result-summary"></div>
+            <div class="tag-list" style="margin-top:1rem" id="result-recs"></div>
+          </div>
+        </div>
+        <div class="section-header"><div class="section-title-sm">Recent Applications</div><button class="btn-sm btn-sm-outline" onclick="showDashboard('applications')">View all →</button></div>
+        <div class="tracker-table">
+          <table>
+            <thead><tr><th>University</th><th>Program</th><th>AI Score</th><th>Status</th><th>Deadline</th></tr></thead>
+            <tbody>
+              <tr><td><strong>University of Toronto</strong><br><span style="color:var(--text-muted);font-size:0.78rem">🇨🇦 Canada</span></td><td>Computer Science</td><td><span style="color:var(--forest-mid);font-weight:700">78%</span></td><td><span class="status-badge status-under_review">Under Review</span></td><td>Jan 15, 2025</td></tr>
+              <tr><td><strong>TU Berlin</strong><br><span style="color:var(--text-muted);font-size:0.78rem">🇩🇪 Germany</span></td><td>Electrical Engineering</td><td><span style="color:var(--forest-mid);font-weight:700">92%</span></td><td><span class="status-badge status-accepted">✓ Accepted</span></td><td>Dec 1, 2024</td></tr>
+              <tr><td><strong>University of Melbourne</strong><br><span style="color:var(--text-muted);font-size:0.78rem">🇦🇺 Australia</span></td><td>Data Science</td><td><span style="color:var(--gold);font-weight:700">61%</span></td><td><span class="status-badge status-submitted">Submitted</span></td><td>Feb 28, 2025</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- AI FULL VIEW -->
+      <div id="dash-ai" class="hidden">
+        <div class="dashboard-header"><div><div class="page-title">🤖 AI Admission Calculator</div><div class="page-subtitle">Full analysis with recommendations and essay feedback</div></div></div>
+        <div class="form-card">
+          <div class="form-card-title">📊 Detailed Profile Analysis</div>
+          <div class="form-grid">
+            <div class="field"><label>Target University</label><select id="ai2-uni"><option>University of Toronto</option><option>TU Berlin</option><option>McGill University</option><option>University of Melbourne</option><option>Leiden University</option><option>Univ. of Edinburgh</option><option>TU Delft</option><option>Univ. of Cape Town</option></select></div>
+            <div class="field"><label>Program / Field</label><input type="text" placeholder="e.g. Computer Science" id="ai2-program"/></div>
+            <div class="field"><label>Current GPA (out of 4.0)</label><input type="number" placeholder="3.8" step="0.01" max="4.0" id="ai2-gpa"/></div>
+            <div class="field"><label>IELTS Score</label><input type="number" placeholder="7.5" step="0.5" max="9" id="ai2-ielts"/></div>
+            <div class="field"><label>Work Experience (years)</label><input type="number" placeholder="2" min="0" id="ai2-exp"/></div>
+            <div class="field"><label>Country of Origin</label><select id="ai2-country"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Ethiopia</option><option>Tanzania</option><option>Uganda</option><option>Cameroon</option><option>Senegal</option><option>Rwanda</option><option>Other African Country</option></select></div>
+          </div>
+          <div class="field" style="margin-top:1rem"><label>Personal Statement (optional — AI will give essay feedback)</label><textarea id="ai2-essay" placeholder="Paste your personal statement here to receive AI feedback..."></textarea></div>
+          <button class="btn-save" style="margin-top:1.5rem" onclick="runDetailedAI()">🤖 Generate Full AI Analysis</button>
+        </div>
+        <div id="ai2-result-area" class="hidden">
+          <div class="ai-section">
+            <div class="ai-title">Analysis Results</div>
+            <div class="result-score-row">
+              <div class="score-circle"><div class="score-num" id="ai2-score">—</div><div class="score-label">Success %</div></div>
+              <div class="result-insights"><h4 style="color:var(--gold-light);font-size:1.1rem;margin-bottom:0.5rem" id="ai2-uni-name">—</h4><p style="color:rgba(255,255,255,0.7);font-size:0.88rem" id="ai2-summary">—</p></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.5rem">
+              <div><div style="color:var(--sage);font-weight:600;font-size:0.85rem;margin-bottom:0.75rem">✅ STRENGTHS</div><div id="ai2-strengths" style="color:rgba(255,255,255,0.8);font-size:0.875rem;line-height:1.8"></div></div>
+              <div><div style="color:#E8734A;font-weight:600;font-size:0.85rem;margin-bottom:0.75rem">⚠️ AREAS TO IMPROVE</div><div id="ai2-weaknesses" style="color:rgba(255,255,255,0.8);font-size:0.875rem;line-height:1.8"></div></div>
+            </div>
+            <div style="margin-top:1.5rem"><div style="color:var(--gold);font-weight:600;font-size:0.85rem;margin-bottom:0.75rem">🎯 RECOMMENDATIONS</div><div id="ai2-recs" style="color:rgba(255,255,255,0.8);font-size:0.875rem;line-height:1.8"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UNIVERSITIES VIEW -->
+      <div id="dash-unis" class="hidden">
+        <div class="dashboard-header"><div><div class="page-title">Explore Universities</div><div class="page-subtitle">2,400+ universities ranked by Africa-friendliness</div></div></div>
+        <div class="search-bar-wrap">
+          <input type="text" class="search-input" placeholder="Search by university name or country..." id="uni-search" oninput="filterUniversities()"/>
+          <button class="filter-chip active" onclick="setFilter(this,'all')">All</button>
+          <button class="filter-chip" onclick="setFilter(this,'germany')">🇩🇪 Germany</button>
+          <button class="filter-chip" onclick="setFilter(this,'canada')">🇨🇦 Canada</button>
+          <button class="filter-chip" onclick="setFilter(this,'australia')">🇦🇺 Australia</button>
+          <button class="filter-chip" onclick="setFilter(this,'uk')">🇬🇧 UK</button>
+          <button class="filter-chip" onclick="setFilter(this,'netherlands')">🇳🇱 Netherlands</button>
+          <button class="filter-chip" onclick="setFilter(this,'africa')">🌍 Africa</button>
+        </div>
+        <div class="uni-grid" id="uni-grid"></div>
+      </div>
+
+      <!-- APPLICATIONS VIEW -->
+      <div id="dash-applications" class="hidden">
+        <div class="dashboard-header">
+          <div><div class="page-title">My Applications</div><div class="page-subtitle">Track every application in one place</div></div>
+          <button class="btn-primary" onclick="showDashboard('unis')" style="font-size:0.88rem;padding:0.65rem 1.4rem">+ Add University</button>
+        </div>
+        <div class="tracker-table">
+          <table>
+            <thead><tr><th>University</th><th>Program</th><th>AI Success Rate</th><th>Status</th><th>Deadline</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><strong>University of Toronto</strong><br><span style="color:var(--text-muted);font-size:0.78rem">🇨🇦 Canada · #21 World</span></td><td>BSc Computer Science</td><td><span style="color:var(--forest-mid);font-weight:700">78%</span></td><td><span class="status-badge status-under_review">Under Review</span></td><td>Jan 15, 2025</td><td><button class="btn-sm btn-sm-outline" onclick="updateStatus(this,'accepted')">Mark Accepted</button></td></tr>
+              <tr><td><strong>TU Berlin</strong><br><span style="color:var(--text-muted);font-size:0.78rem">🇩🇪 Germany · #154 World</span></td><td>MSc Electrical Engineering</td><td><span style="color:var(--forest-mid);font-weight:700">92%</span></td><td><span class="status-badge status-accepted">✓ Accepted</span></td><td>Dec 1, 2024</td><td><button class="btn-sm btn-sm-primary">View Offer →</button></td></tr>
+              <tr><td><strong>University of Melbourne</strong><br><span style="color:var(--text-muted);font-size:0.78rem">🇦🇺 Australia · #33 World</span></td><td>MSc Data Science</td><td><span style="color:var(--gold);font-weight:700">61%</span></td><td><span class="status-badge status-submitted">Submitted</span></td><td>Feb 28, 2025</td><td><button class="btn-sm btn-sm-outline">Track →</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PROFILE VIEW -->
+      <div id="dash-profile" class="hidden">
+        <div class="dashboard-header"><div class="page-title">My Profile</div><div class="page-subtitle">Complete your profile for accurate AI analysis</div></div>
+        <div class="profile-layout">
+          <div>
+            <div class="profile-sidebar-card">
+              <div class="avatar" id="profile-avatar">AM</div>
+              <div class="profile-name" id="profile-display-name">Amara Mensah</div>
+              <div class="profile-country">🇬🇭 Ghana</div>
+              <div class="profile-completion"><div class="completion-label"><span>Profile Strength</span><span>65%</span></div><div class="completion-bar"><div class="completion-fill"></div></div></div>
+              <button class="btn-save" style="width:100%;font-size:0.85rem;padding:0.65rem" onclick="showToast('✅ Profile saved!','success')">Save Changes</button>
+            </div>
+          </div>
+          <div>
+            <div class="form-card">
+              <div class="form-card-title">👤 Personal Information</div>
+              <div class="form-grid">
+                <div class="field"><label>First Name</label><input type="text" value="Amara"/></div>
+                <div class="field"><label>Last Name</label><input type="text" value="Mensah"/></div>
+                <div class="field"><label>Country of Origin</label><select><option>Ghana</option><option>Nigeria</option><option>Kenya</option></select></div>
+                <div class="field"><label>Date of Birth</label><input type="date" value="1999-03-15"/></div>
+              </div>
+            </div>
+            <div class="form-card">
+              <div class="form-card-title">🎓 Academic Background</div>
+              <div class="form-grid three">
+                <div class="field"><label>Degree Level</label><select><option>Undergraduate</option><option selected>Masters</option><option>PhD</option></select></div>
+                <div class="field"><label>Field of Study</label><input type="text" value="Computer Science"/></div>
+                <div class="field"><label>GPA (out of 4.0)</label><input type="number" value="3.80" step="0.01"/></div>
+                <div class="field"><label>IELTS</label><input type="number" value="7.5" step="0.5"/></div>
+                <div class="field"><label>TOEFL</label><input type="number" placeholder="e.g. 105"/></div>
+                <div class="field"><label>GRE Quantitative</label><input type="number" placeholder="e.g. 162"/></div>
+              </div>
+            </div>
+            <div class="form-card">
+              <div class="form-card-title">🌟 Experience & Extras</div>
+              <div class="form-grid">
+                <div class="field"><label>Work Experience (years)</label><input type="number" value="2"/></div>
+                <div class="field"><label>Publications</label><input type="number" value="1"/></div>
+                <div class="field full-width"><label>Personal Statement</label><textarea>My journey from Accra to the global stage has been defined by an insatiable curiosity for how technology can transform communities across Africa...</textarea></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ─── AUTH MODALS ─── -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <!-- Login -->
+    <div id="modal-login">
+      <button class="modal-close-btn" onclick="closeModal()">✕</button>
+      <div class="modal-title">Welcome Back 👋</div>
+      <div class="modal-sub">Sign in to your EduBridge Africa account</div>
+      <div class="modal-field"><label>Email Address</label><input type="email" id="login-email" placeholder="amara@example.com"/></div>
+      <div class="modal-field"><label>Password</label><input type="password" id="login-password" placeholder="Your password"/></div>
+      <button class="modal-btn" onclick="handleLogin()">Sign In</button>
+      <div class="modal-toggle">Don't have an account? <a onclick="switchModal('register')">Sign up free →</a></div>
+    </div>
+    <!-- Register -->
+    <div id="modal-register" class="hidden">
+      <button class="modal-close-btn" onclick="closeModal()">✕</button>
+      <div class="modal-title">Start Your Journey 🌍</div>
+      <div class="modal-sub">Create your free EduBridge Africa account</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+        <div class="modal-field"><label>First Name</label><input type="text" id="reg-first" placeholder="Amara"/></div>
+        <div class="modal-field"><label>Last Name</label><input type="text" id="reg-last" placeholder="Mensah"/></div>
+      </div>
+      <div class="modal-field"><label>Country of Origin</label>
+        <select id="reg-country">
+          <option value="">Select your country...</option>
+          <option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option>
+          <option>Ethiopia</option><option>Tanzania</option><option>Uganda</option><option>Cameroon</option>
+          <option>Senegal</option><option>Côte d'Ivoire</option><option>Zimbabwe</option><option>Rwanda</option>
+          <option>Mozambique</option><option>Zambia</option><option>Mali</option><option>Burkina Faso</option>
+          <option>Niger</option><option>Guinea</option><option>Malawi</option><option>Other African Country</option>
+        </select>
+      </div>
+      <div class="modal-field"><label>Email Address</label><input type="email" id="reg-email" placeholder="amara@example.com"/></div>
+      <div class="modal-field"><label>Password</label><input type="password" id="reg-password" placeholder="8+ chars, uppercase, number, symbol"/></div>
+      <!-- GDPR Consent -->
+      <div class="gdpr-row">
+        <input type="checkbox" id="gdpr-consent"/>
+        <label for="gdpr-consent">I agree to the <a onclick="openLegal('terms');event.stopPropagation()">Terms of Service</a> and <a onclick="openLegal('privacy');event.stopPropagation()">Privacy Policy</a>. I understand my data is processed in accordance with GDPR and will not be sold to third parties.</label>
+      </div>
+      <div class="gdpr-row">
+        <input type="checkbox" id="marketing-consent"/>
+        <label for="marketing-consent">I'd like to receive emails about scholarships, university deadlines, and EduBridge updates. (Optional)</label>
+      </div>
+      <button class="modal-btn" onclick="handleRegister()">Create Free Account</button>
+      <div class="modal-toggle">Already have an account? <a onclick="switchModal('login')">Sign in →</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── LEGAL MODALS ─── -->
+<div class="modal-overlay" id="legal-modal">
+  <div class="modal modal-lg">
+    <button class="modal-close-btn" onclick="closeLegal()">✕</button>
+    <div id="legal-content-area"></div>
+  </div>
+</div>
+
+<!-- ─── TOAST ─── -->
+<div class="toast-container" id="toasts"></div>
+
+<script>
+// ─── UNIVERSITY DATA (Expanded — 20 real universities) ─────────────────────────
+const UNIVERSITIES = [
+  { id:1, name:"University of Toronto", country:"Canada", flag:"🇨🇦", ranking:"#21", acceptance:"43%", tuition:"$57,020", africa_score:8.5, programs:["CS","Engineering","Business","Medicine"], scholarships:true, min_gpa:3.5, min_ielts:6.5 },
+  { id:2, name:"TU Berlin", country:"Germany", flag:"🇩🇪", ranking:"#154", acceptance:"32%", tuition:"€0 (free)", africa_score:9.2, programs:["Engineering","CS","Mathematics","Physics"], scholarships:true, min_gpa:3.2, min_ielts:6.0 },
+  { id:3, name:"University of Melbourne", country:"Australia", flag:"🇦🇺", ranking:"#33", acceptance:"70%", tuition:"A$45,000", africa_score:7.8, programs:["Data Science","Law","Medicine","Arts"], scholarships:true, min_gpa:3.0, min_ielts:6.5 },
+  { id:4, name:"McGill University", country:"Canada", flag:"🇨🇦", ranking:"#46", acceptance:"46%", tuition:"$56,700", africa_score:8.0, programs:["Medicine","Engineering","CS","Business"], scholarships:false, min_gpa:3.6, min_ielts:6.5 },
+  { id:5, name:"Leiden University", country:"Netherlands", flag:"🇳🇱", ranking:"#150", acceptance:"60%", tuition:"€10,900", africa_score:8.8, programs:["Law","Medicine","Social Sciences"], scholarships:true, min_gpa:3.0, min_ielts:6.0 },
+  { id:6, name:"Univ. of Cape Town", country:"South Africa", flag:"🇿🇦", ranking:"#226", acceptance:"55%", tuition:"R56,000", africa_score:9.8, programs:["Engineering","Business","Medicine","Arts"], scholarships:true, min_gpa:2.8, min_ielts:6.0 },
+  { id:7, name:"Univ. of Edinburgh", country:"UK", flag:"🇬🇧", ranking:"#27", acceptance:"43%", tuition:"£29,700", africa_score:7.5, programs:["CS","Medicine","Law","Philosophy"], scholarships:false, min_gpa:3.5, min_ielts:6.5 },
+  { id:8, name:"TU Delft", country:"Netherlands", flag:"🇳🇱", ranking:"#57", acceptance:"30%", tuition:"€18,750", africa_score:8.6, programs:["Engineering","Architecture","CS","Design"], scholarships:true, min_gpa:3.3, min_ielts:6.0 },
+  { id:9, name:"Univ. of Auckland", country:"New Zealand", flag:"🇳🇿", ranking:"#87", acceptance:"58%", tuition:"NZ$41,000", africa_score:8.2, programs:["Engineering","Arts","Business","Sciences"], scholarships:true, min_gpa:3.0, min_ielts:6.0 },
+  { id:10, name:"Uppsala University", country:"Sweden", flag:"🇸🇪", ranking:"#111", acceptance:"65%", tuition:"Free (EU)", africa_score:7.0, programs:["Sciences","Engineering","Humanities","Pharmacy"], scholarships:false, min_gpa:3.0, min_ielts:6.5 },
+  { id:11, name:"Univ. of Pretoria", country:"South Africa", flag:"🇿🇦", ranking:"#401", acceptance:"50%", tuition:"R70,000", africa_score:9.3, programs:["Engineering","Law","Medicine","Business"], scholarships:true, min_gpa:2.8, min_ielts:6.0 },
+  { id:12, name:"Univ. of Ibadan", country:"Nigeria", flag:"🇳🇬", ranking:"#501", acceptance:"25%", tuition:"₦500,000", africa_score:9.5, programs:["Medicine","Agriculture","Arts","Sciences"], scholarships:false, min_gpa:3.0, min_ielts:6.0 },
+  { id:13, name:"Univ. of Manchester", country:"UK", flag:"🇬🇧", ranking:"#32", acceptance:"55%", tuition:"£28,000", africa_score:7.8, programs:["Engineering","Business","Life Sciences","Arts"], scholarships:true, min_gpa:3.2, min_ielts:6.5 },
+  { id:14, name:"Univ. of Sydney", country:"Australia", flag:"🇦🇺", ranking:"#18", acceptance:"60%", tuition:"A$47,000", africa_score:7.6, programs:["Medicine","Law","Engineering","Business"], scholarships:true, min_gpa:3.2, min_ielts:6.5 },
+  { id:15, name:"RWTH Aachen", country:"Germany", flag:"🇩🇪", ranking:"#161", acceptance:"35%", tuition:"€0 (free)", africa_score:8.9, programs:["Engineering","CS","Natural Sciences","Medicine"], scholarships:true, min_gpa:3.3, min_ielts:6.0 },
+  { id:16, name:"Univ. of Oslo", country:"Norway", flag:"🇳🇴", ranking:"#119", acceptance:"60%", tuition:"Free (all students)", africa_score:8.4, programs:["Social Sciences","Humanities","Medicine","Sciences"], scholarships:false, min_gpa:2.8, min_ielts:6.0 },
+  { id:17, name:"KU Leuven", country:"Belgium", flag:"🇧🇪", ranking:"#74", acceptance:"55%", tuition:"€4,800", africa_score:8.3, programs:["Engineering","Medicine","Social Sciences","Sciences"], scholarships:true, min_gpa:3.0, min_ielts:6.5 },
+  { id:18, name:"Univ. of Nairobi", country:"Kenya", flag:"🇰🇪", ranking:"#601", acceptance:"40%", tuition:"KES 180,000", africa_score:9.6, programs:["Engineering","Medicine","Business","Architecture"], scholarships:false, min_gpa:2.8, min_ielts:6.0 },
+  { id:19, name:"Univ. of Amsterdam", country:"Netherlands", flag:"🇳🇱", ranking:"#55", acceptance:"50%", tuition:"€13,800", africa_score:8.5, programs:["Economics","Law","Social Sciences","Sciences"], scholarships:true, min_gpa:3.1, min_ielts:6.5 },
+  { id:20, name:"Stellenbosch University", country:"South Africa", flag:"🇿🇦", ranking:"#351", acceptance:"45%", tuition:"R65,000", africa_score:9.4, programs:["Agriculture","Engineering","Business","Sciences"], scholarships:true, min_gpa:3.0, min_ielts:6.0 },
+];
+
+// ─── AI Demo Data ────────────────────────────────────────────────────────────
+const AI_DATA = {
+  toronto: { score:78, strengths:['Strong GPA above requirement','IELTS exceeds minimum','CS background aligns perfectly'], weaknesses:['Work experience preferred for grad school','Research publications strengthen application'], recs:['Apply for Lester B. Pearson International Scholarship','Submit by Nov 1 for best consideration','Get 2 strong academic reference letters'] },
+  berlin: { score:92, strengths:['Exceptional fit — free tuition university','Engineering profile is strong','DAAD scholarship eligible as African student'], weaknesses:['German language A2 recommended (boosts chances)','Credential recognition through anabin database required'], recs:['Apply for DAAD Africa scholarship (€934/month)','Complete German A2 course (90-day Duolingo path)','Authenticate transcript via German embassy'] },
+  melbourne: { score:61, strengths:['GPA above minimum requirement','English proficiency fully met'], weaknesses:['Highly competitive international applicant pool','Financial documentation (AUD 21,041 proof) required'], recs:['Apply for Melbourne Research Scholarship','Build 1 strong portfolio project','Connect with African Student Association Melbourne'] },
+  mcgill: { score:71, strengths:['Strong academic record','French or bilingual background is an advantage'], weaknesses:['High tuition — apply early for bursaries','Very competitive STEM programmes'], recs:['Mastercard Foundation Scholars Program — apply NOW','Highlight community leadership experience','Apply before December 1 for priority review'] },
+  leiden: { score:84, strengths:['Excellent for social sciences & law','Africa-friendly campus with active African students','Affordable compared to UK universities'], weaknesses:['Dutch language B1 beneficial for networking','Limited STEM-specific programmes compared to TU Delft'], recs:['Apply for Holland Scholarship (€5,000)','Orange Tulip Scholarship for African students','Housing application must be submitted simultaneously'] },
+  cape_town: { score:88, strengths:['Top ranked African university globally','Strong scholarship programs for African applicants','Academic calendar and system familiar to African students'], weaknesses:['Highly competitive for medicine and engineering','Strong research record preferred for masters programmes'], recs:['African Postgraduate Fellowship office — contact directly','Campus visit (open days) significantly boosts acceptance','Submit by September 30 for the best scholarship chances'] },
+  edinburgh: { score:69, strengths:['Global top-30 university','Strong alumni network across Africa','Diverse international student body'], weaknesses:['High tuition cost — scholarship applications competitive','Limited Africa-specific scholarships compared to German universities'], recs:['Apply for Commonwealth Scholarship via ACU','Contact African & Caribbean Society Edinburgh','Submit 3 months before deadline for scholarship review'] },
+  delft: { score:80, strengths:['World-class engineering reputation','Netherlands Orange Tulip scholarship available','Strong industry connections for internships'], weaknesses:['Very competitive programme admissions','Dutch language helpful for social integration'], recs:['Orange Tulip Scholarship — African citizens eligible','Apply via Studielink portal (deadline: May 1)','Contact TU Delft Global Recruitment team'] },
+};
+
+// ─── LEGAL CONTENT ───────────────────────────────────────────────────────────
+const LEGAL = {
+  terms: {
+    title: 'Terms of Service',
+    updated: 'Last updated: 1 January 2025',
+    content: `
+<div class="legal-content">
+<h2>1. Acceptance of Terms</h2>
+<p>By accessing or using EduBridge Africa ("the Platform", "we", "us"), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use the Platform. These terms constitute a legally binding agreement between you and EduBridge Africa Ltd.</p>
+
+<h2>2. Description of Service</h2>
+<p>EduBridge Africa provides an AI-powered platform to assist African students in researching international universities, calculating admission success probabilities, and tracking university applications. The Platform does not guarantee admission to any institution.</p>
+<h3>2.1 AI Analysis Disclaimer</h3>
+<p>The admission success rate calculations provided by our AI are <strong>estimates only</strong>, based on statistical modelling and publicly available data. They do not constitute guaranteed predictions, professional admissions counselling, or guarantees of acceptance. Always verify information directly with universities.</p>
+
+<h2>3. User Accounts</h2>
+<p>You must be 16 years of age or older to create an account. You are responsible for maintaining the confidentiality of your account credentials. You agree to immediately notify us of any unauthorised use of your account.</p>
+
+<h2>4. Acceptable Use</h2>
+<p>You agree not to:</p>
+<ul>
+<li>Use the Platform for any unlawful purpose or in violation of any regulations</li>
+<li>Attempt to gain unauthorised access to any part of the Platform</li>
+<li>Submit false, misleading, or fraudulent information</li>
+<li>Scrape, copy, or redistribute Platform data without express written permission</li>
+<li>Impersonate any person or entity</li>
+</ul>
+
+<h2>5. Subscription and Payment</h2>
+<p>Pro and Enterprise subscriptions are billed monthly or annually. You may cancel at any time; cancellation takes effect at the end of the billing period. We do not offer refunds for partial months. We reserve the right to change pricing with 30 days advance notice.</p>
+
+<h2>6. Intellectual Property</h2>
+<p>All content on the Platform, including text, graphics, logos, and software, is the property of EduBridge Africa Ltd and is protected by international copyright laws. You may not reproduce or redistribute Platform content without written permission.</p>
+
+<h2>7. Limitation of Liability</h2>
+<p>To the maximum extent permitted by applicable law, EduBridge Africa shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the Platform, including any admission decisions made by universities.</p>
+
+<h2>8. Governing Law</h2>
+<p>These Terms shall be governed by and construed in accordance with the laws of the Federal Republic of Nigeria. Any disputes shall be resolved through arbitration in Lagos, Nigeria.</p>
+
+<h2>9. Changes to Terms</h2>
+<p>We may update these Terms periodically. We will notify registered users of material changes by email. Continued use of the Platform after changes constitutes acceptance.</p>
+
+<h2>10. Contact</h2>
+<p>For questions about these Terms, contact us at: <strong>legal@edubridge.africa</strong></p>
+</div>`
+  },
+  privacy: {
+    title: 'Privacy Policy',
+    updated: 'Last updated: 1 January 2025',
+    content: `
+<div class="legal-content">
+<h2>1. Introduction</h2>
+<p>EduBridge Africa Ltd ("we", "our", "us") is committed to protecting your personal data. This Privacy Policy explains how we collect, use, store, and share your information when you use our Platform. This policy complies with the General Data Protection Regulation (GDPR), Nigeria Data Protection Regulation (NDPR), and applicable African data protection laws.</p>
+
+<h2>2. Data We Collect</h2>
+<h3>2.1 Information You Provide</h3>
+<ul>
+<li>Account information: name, email address, password (hashed)</li>
+<li>Profile data: academic records, test scores, country of origin</li>
+<li>Application data: universities applied to, statuses, deadlines</li>
+<li>Communications: messages, feedback, support tickets</li>
+</ul>
+<h3>2.2 Automatically Collected Data</h3>
+<ul>
+<li>Usage data: pages visited, features used, time spent</li>
+<li>Device information: browser type, operating system, IP address</li>
+<li>Cookies and similar tracking technologies (see Cookie Policy)</li>
+</ul>
+
+<h2>3. How We Use Your Data</h2>
+<p>We use your personal data to:</p>
+<ul>
+<li>Provide and improve the Platform services</li>
+<li>Calculate AI admission success rates personalised to your profile</li>
+<li>Send transactional emails (account confirmation, password reset)</li>
+<li>Send marketing communications (only if you opted in)</li>
+<li>Comply with legal obligations</li>
+<li>Detect and prevent fraud and security threats</li>
+</ul>
+
+<h2>4. Legal Basis for Processing (GDPR)</h2>
+<p>We process your data based on: <strong>Contract performance</strong> (to deliver the service), <strong>Legitimate interests</strong> (to improve and secure the Platform), <strong>Consent</strong> (for marketing emails), and <strong>Legal obligation</strong> (for audit and compliance purposes).</p>
+
+<h2>5. Data Sharing</h2>
+<p>We <strong>never sell your personal data</strong> to third parties. We may share data with:</p>
+<ul>
+<li><strong>OpenAI</strong>: anonymised profile data for AI analysis (subject to their privacy policy)</li>
+<li><strong>Payment processors</strong>: billing information for subscription payments</li>
+<li><strong>Cloud providers</strong>: for data storage (AWS/Google Cloud with data processing agreements)</li>
+<li><strong>Legal authorities</strong>: when required by law or valid court order</li>
+</ul>
+
+<h2>6. Your Rights (GDPR)</h2>
+<p>You have the right to:</p>
+<ul>
+<li><strong>Access</strong>: request a copy of all personal data we hold about you</li>
+<li><strong>Rectification</strong>: correct inaccurate or incomplete data</li>
+<li><strong>Erasure</strong>: request deletion of your account and all associated data</li>
+<li><strong>Portability</strong>: receive your data in a structured, machine-readable format</li>
+<li><strong>Objection</strong>: opt out of marketing communications at any time</li>
+<li><strong>Restrict processing</strong>: limit how we use your data in certain circumstances</li>
+</ul>
+<p>To exercise any right, email: <strong>privacy@edubridge.africa</strong>. We will respond within 30 days.</p>
+
+<h2>7. Data Retention</h2>
+<p>We retain your account data for as long as your account is active. Deleted accounts are purged within 30 days, except where data must be retained for legal or financial compliance (up to 7 years for billing records).</p>
+
+<h2>8. Data Security</h2>
+<p>We implement industry-standard security measures including: AES-256 encryption at rest, TLS 1.3 in transit, bcrypt password hashing, JWT authentication, rate limiting, and regular security audits.</p>
+
+<h2>9. International Transfers</h2>
+<p>Your data may be transferred to and processed in countries outside your home country. Where we transfer data outside the EEA, we ensure appropriate safeguards (Standard Contractual Clauses) are in place.</p>
+
+<h2>10. Contact & DPO</h2>
+<p>Data Protection Officer: <strong>privacy@edubridge.africa</strong><br/>EduBridge Africa Ltd, Lagos, Nigeria</p>
+</div>`
+  },
+  cookies: {
+    title: 'Cookie Policy',
+    updated: 'Last updated: 1 January 2025',
+    content: `
+<div class="legal-content">
+<h2>What Are Cookies?</h2>
+<p>Cookies are small text files stored on your device when you visit a website. They help us recognise you on return visits and understand how you use the Platform.</p>
+
+<h2>Cookies We Use</h2>
+<h3>Essential Cookies (Always Active)</h3>
+<p>These cookies are necessary for the Platform to function and cannot be disabled:</p>
+<ul>
+<li><strong>session_token</strong>: Maintains your login session securely (expires: 15 minutes)</li>
+<li><strong>refreshToken</strong>: Allows you to stay logged in (httpOnly, expires: 7 days)</li>
+<li><strong>csrf_token</strong>: Protects against cross-site request forgery attacks</li>
+</ul>
+<h3>Analytics Cookies (Optional — with your consent)</h3>
+<ul>
+<li><strong>_ga</strong>: Google Analytics — helps us understand which features are most useful</li>
+<li><strong>_edubridge_session</strong>: Our own analytics for improving the Platform</li>
+</ul>
+<h3>Marketing Cookies (Optional — with your consent)</h3>
+<ul>
+<li>Used only if you opted into marketing communications during registration</li>
+</ul>
+
+<h2>Managing Cookies</h2>
+<p>You can control cookies through your browser settings. Disabling essential cookies will affect Platform functionality. You can withdraw consent for optional cookies at any time by emailing privacy@edubridge.africa.</p>
+</div>`
+  },
+  gdpr: {
+    title: 'Your GDPR Rights',
+    updated: 'Last updated: 1 January 2025',
+    content: `
+<div class="legal-content">
+<h2>Your Rights Under GDPR</h2>
+<p>As a data subject under the General Data Protection Regulation (GDPR) and Nigeria Data Protection Regulation (NDPR), you have the following rights regarding your personal data:</p>
+
+<h3>✅ Right to Access</h3>
+<p>You can request a full copy of all personal data we hold about you at any time. We will provide this within 30 days in a structured, readable format.</p>
+
+<h3>✅ Right to Rectification</h3>
+<p>If any data we hold about you is inaccurate or incomplete, you have the right to have it corrected. You can update most of your data directly in your profile settings.</p>
+
+<h3>✅ Right to Erasure ("Right to be Forgotten")</h3>
+<p>You may request the complete deletion of your account and all associated personal data. We will action this within 30 days, except where we are legally required to retain certain records.</p>
+
+<h3>✅ Right to Data Portability</h3>
+<p>You can request your data in a machine-readable format (JSON or CSV) to transfer to another service.</p>
+
+<h3>✅ Right to Withdraw Consent</h3>
+<p>You may withdraw consent for marketing emails at any time by clicking "Unsubscribe" in any email or emailing privacy@edubridge.africa.</p>
+
+<h3>✅ Right to Lodge a Complaint</h3>
+<p>If you believe we have mishandled your data, you have the right to lodge a complaint with your national data protection authority.</p>
+
+<h2>How to Exercise Your Rights</h2>
+<p>Email our Data Protection Officer: <strong>privacy@edubridge.africa</strong><br/>We will verify your identity and respond within 30 days.</p>
+</div>`
+  }
+};
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+let currentFilter = 'all';
+let isLoggedIn = false;
+let currentUser = null;
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  if (page === 'app') {
+    document.getElementById('page-app').classList.add('active');
+    showDashboard('dashboard');
+  } else {
+    document.getElementById(`page-${page}`)?.classList.add('active');
+  }
+}
+
+function showDashboard(view) {
+  if (!isLoggedIn) { openModal('login'); return; }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-app').classList.add('active');
+  document.querySelectorAll('[id^="dash-"]').forEach(el => el.classList.add('hidden'));
+  document.getElementById(`dash-${view}`)?.classList.remove('hidden');
+  const map = { dashboard:'sb-dashboard', ai:'sb-ai', unis:'sb-universities', applications:'sb-applications', profile:'sb-profile' };
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  document.getElementById(map[view])?.classList.add('active');
+  if (view === 'unis') renderUniversities();
+}
+
+function scrollToSection(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+function openModal(type) {
+  document.getElementById('auth-modal').classList.add('show');
+  switchModal(type);
+}
+function closeModal() { document.getElementById('auth-modal').classList.remove('show'); }
+function switchModal(type) {
+  document.getElementById('modal-login').classList.toggle('hidden', type !== 'login');
+  document.getElementById('modal-register').classList.toggle('hidden', type !== 'register');
+}
+
+function handleLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-password').value;
+  if (!email || !pass) { showToast('⚠️ Please fill in all fields','error'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('⚠️ Please enter a valid email','error'); return; }
+  // In production: POST /api/auth/login
+  const firstName = email.split('@')[0];
+  simulateLogin({ email, firstName: firstName.charAt(0).toUpperCase() + firstName.slice(1), lastName: '' });
+  showToast(`👋 Welcome back, ${firstName}!`, 'success');
+}
+
+function handleRegister() {
+  const first = document.getElementById('reg-first').value.trim();
+  const last = document.getElementById('reg-last').value.trim();
+  const country = document.getElementById('reg-country').value;
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-password').value;
+  const gdpr = document.getElementById('gdpr-consent').checked;
+
+  if (!first || !last || !country || !email || !pass) { showToast('⚠️ Please fill in all required fields','error'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('⚠️ Please enter a valid email address','error'); return; }
+  if (pass.length < 8) { showToast('⚠️ Password must be at least 8 characters','error'); return; }
+  if (!/(?=.*[A-Z])(?=.*[0-9])/.test(pass)) { showToast('⚠️ Password needs uppercase letter and a number','error'); return; }
+  if (!gdpr) { showToast('⚠️ You must agree to the Terms of Service and Privacy Policy to continue','error'); return; }
+
+  // In production: POST /api/auth/register
+  simulateLogin({ email, firstName: first, lastName: last, country });
+  showToast(`🎉 Welcome to EduBridge, ${first}! Your journey starts now.`, 'success');
+}
+
+function simulateLogin(user) {
+  isLoggedIn = true;
+  currentUser = user;
+  closeModal();
+  document.getElementById('nav-public').classList.add('hidden');
+  document.getElementById('nav-authed').classList.remove('hidden');
+  document.getElementById('nav-user-name').textContent = user.firstName;
+  document.getElementById('dash-name').textContent = user.firstName;
+  document.getElementById('profile-display-name').textContent = `${user.firstName} ${user.lastName || ''}`;
+  document.getElementById('profile-avatar').textContent = (user.firstName[0] + (user.lastName?.[0] || '')).toUpperCase();
+  showPage('app');
+}
+
+function handleLogout() {
+  isLoggedIn = false;
+  currentUser = null;
+  document.getElementById('nav-public').classList.remove('hidden');
+  document.getElementById('nav-authed').classList.add('hidden');
+  showPage('landing');
+  showToast('👋 Signed out successfully. See you soon!', 'success');
+}
+
+// ─── LEGAL MODALS ─────────────────────────────────────────────────────────────
+function openLegal(key) {
+  const doc = LEGAL[key];
+  if (!doc) return;
+  document.getElementById('legal-content-area').innerHTML = `
+    <div class="modal-title">${doc.title}</div>
+    <div class="modal-sub">${doc.updated}</div>
+    ${doc.content}
+  `;
+  document.getElementById('legal-modal').classList.add('show');
+}
+function closeLegal() { document.getElementById('legal-modal').classList.remove('show'); }
+
+// ─── COOKIE BANNER ────────────────────────────────────────────────────────────
+function acceptCookie() {
+  localStorage.setItem('cookie_consent','accepted');
+  document.getElementById('cookie-banner').style.display = 'none';
+  showToast('🍪 Cookie preferences saved', 'success');
+}
+function dismissCookie() {
+  localStorage.setItem('cookie_consent','declined');
+  document.getElementById('cookie-banner').style.display = 'none';
+}
+if (localStorage.getItem('cookie_consent')) {
+  document.getElementById('cookie-banner').style.display = 'none';
+}
+
+// ─── AI CALCULATOR ────────────────────────────────────────────────────────────
+function runAIDemo() {
+  const uni = document.getElementById('ai-university').value;
+  const gpa = parseFloat(document.getElementById('ai-gpa').value) || 3.5;
+  const ielts = parseFloat(document.getElementById('ai-ielts').value) || 7.0;
+  if (!uni) { showToast('⚠️ Please select a university','error'); return; }
+  const btn = document.getElementById('ai-btn');
+  const btnText = document.getElementById('ai-btn-text');
+  btnText.innerHTML = '<span class="spinner"></span>';
+  btn.disabled = true;
+  setTimeout(() => {
+    const data = AI_DATA[uni] || AI_DATA.toronto;
+    const adj = Math.max(30, Math.min(99, data.score + (gpa >= 3.7 ? 5 : gpa >= 3.3 ? 2 : -4) + (ielts >= 7.5 ? 3 : ielts < 6.5 ? -5 : 0)));
+    document.getElementById('result-score').textContent = adj + '%';
+    const names = { toronto:'University of Toronto', berlin:'TU Berlin', melbourne:'Univ. of Melbourne', mcgill:'McGill University', leiden:'Leiden University', cape_town:'Univ. of Cape Town', edinburgh:'Univ. of Edinburgh', delft:'TU Delft' };
+    document.getElementById('result-uni-name').textContent = names[uni];
+    document.getElementById('result-strengths').innerHTML = data.strengths.map(s => `<span class="tag tag-green">✓ ${s}</span>`).join('');
+    document.getElementById('result-summary').innerHTML = data.weaknesses.map(w => `⚠️ ${w}`).join(' · ');
+    document.getElementById('result-recs').innerHTML = data.recs.map(r => `<span class="tag tag-orange">→ ${r}</span>`).join('');
+    document.getElementById('ai-result').classList.add('show');
+    btnText.innerHTML = '⚡ Re-Analyse';
+    btn.disabled = false;
+    showToast('✅ AI analysis complete!', 'success');
+  }, 2200);
+}
+
+function runDetailedAI() {
+  const uni = document.getElementById('ai2-uni').value;
+  const program = document.getElementById('ai2-program').value || 'General Programme';
+  const gpa = parseFloat(document.getElementById('ai2-gpa').value) || 3.5;
+  const ielts = parseFloat(document.getElementById('ai2-ielts').value) || 7.0;
+  const exp = parseInt(document.getElementById('ai2-exp').value) || 0;
+  const key = Object.keys(AI_DATA).find(k => uni.toLowerCase().includes(k.split('_')[0])) || 'toronto';
+  const data = AI_DATA[key];
+  const score = Math.max(35, Math.min(97, data.score + (gpa >= 3.7 ? 6 : gpa >= 3.3 ? 2 : -5) + (ielts >= 7.5 ? 4 : ielts < 6.5 ? -8 : 0) + (exp >= 2 ? 4 : 0)));
+  document.getElementById('ai2-score').textContent = score + '%';
+  document.getElementById('ai2-uni-name').textContent = `${uni} — ${program}`;
+  document.getElementById('ai2-summary').textContent = score >= 75 ? '✅ Strong profile — apply confidently. Focus on a compelling personal statement.' : score >= 55 ? '⚡ Moderate profile — targeted improvements will raise your chances significantly.' : '⚠️ Challenging but achievable. Consider safety schools and scholarship-focused programmes.';
+  document.getElementById('ai2-strengths').innerHTML = data.strengths.map(s => `✅ ${s}`).join('<br/>');
+  document.getElementById('ai2-weaknesses').innerHTML = data.weaknesses.map(w => `⚠️ ${w}`).join('<br/>');
+  document.getElementById('ai2-recs').innerHTML = data.recs.map((r,i) => `${i+1}. ${r}`).join('<br/>');
+  const area = document.getElementById('ai2-result-area');
+  area.classList.remove('hidden');
+  area.scrollIntoView({ behavior:'smooth', block:'start' });
+  showToast('🤖 Full AI analysis generated!', 'success');
+}
+
+// ─── UNIVERSITIES ─────────────────────────────────────────────────────────────
+function setFilter(btn, filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderUniversities();
+}
+function filterUniversities() { renderUniversities(); }
+
+function renderUniversities() {
+  const search = (document.getElementById('uni-search')?.value || '').toLowerCase();
+  const grid = document.getElementById('uni-grid');
+  if (!grid) return;
+  const filterMap = { germany:['Germany'], canada:['Canada'], australia:['Australia'], uk:['UK','United Kingdom'], netherlands:['Netherlands'], africa:['Nigeria','South Africa','Kenya','Ghana','Ethiopia','Tanzania','Uganda','Cameroon'] };
+  const filtered = UNIVERSITIES.filter(u => {
+    if (currentFilter !== 'all' && filterMap[currentFilter] && !filterMap[currentFilter].some(c => u.country.toLowerCase().includes(c.toLowerCase()))) return false;
+    if (search && !u.name.toLowerCase().includes(search) && !u.country.toLowerCase().includes(search)) return false;
+    return true;
+  });
+  grid.innerHTML = filtered.length ? filtered.map(u => `
+    <div class="uni-card">
+      <div class="uni-card-header">
+        <div>
+          <div class="uni-flag">${u.flag}</div>
+          <div style="color:white;font-family:'Playfair Display',serif;font-weight:700;font-size:0.95rem;margin-top:0.4rem;line-height:1.3">${u.name}</div>
+          <div style="color:rgba(255,255,255,0.6);font-size:0.78rem;margin-top:0.2rem">${u.country}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="uni-rank">${u.ranking}</div>
+          ${u.scholarships ? '<div class="scholarship-badge" style="margin-top:0.5rem">🎓 Scholarships</div>' : ''}
+        </div>
+      </div>
+      <div class="uni-card-body">
+        <div class="uni-stats">
+          <div class="uni-stat"><div class="uni-stat-val">${u.acceptance}</div><div class="uni-stat-label">Acceptance</div></div>
+          <div class="uni-stat"><div class="uni-stat-val">${u.tuition}</div><div class="uni-stat-label">Tuition/yr</div></div>
+          <div class="uni-stat"><div class="uni-stat-val">GPA ${u.min_gpa}+</div><div class="uni-stat-label">Min. Required</div></div>
+        </div>
+        <div class="africa-score">
+          <span>Africa-friendly:</span>
+          <div class="africa-dots">${Array.from({length:10},(_,i)=>`<div class="dot${i>=Math.round(u.africa_score)?' empty':''}"></div>`).join('')}</div>
+          <strong>${u.africa_score}/10</strong>
+        </div>
+        <div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.3rem">
+          ${u.programs.slice(0,3).map(p=>`<span style="background:rgba(45,80,22,0.08);color:var(--forest-mid);padding:0.2rem 0.6rem;border-radius:20px;font-size:0.72rem;font-weight:600">${p}</span>`).join('')}
+        </div>
+      </div>
+      <div class="uni-card-footer">
+        <span style="font-size:0.78rem;color:var(--text-muted)">IELTS ${u.min_ielts}+ required</span>
+        <button class="btn-sm btn-sm-primary" onclick="quickAnalyse('${u.name}')">Analyse →</button>
+      </div>
+    </div>
+  `).join('') : `<div class="empty-state"><div class="empty-icon">🔍</div><p>No universities match your search.</p></div>`;
+}
+
+function quickAnalyse(name) {
+  showDashboard('ai');
+  const sel = document.getElementById('ai2-uni');
+  const opt = Array.from(sel.options).find(o => name.includes(o.value.split(' ')[0]) || o.value.includes(name.split(' ')[0]));
+  if (opt) sel.value = opt.value;
+  showToast(`🤖 Loaded ${name} for analysis`, 'success');
+}
+
+// ─── STATUS UPDATE ────────────────────────────────────────────────────────────
+function updateStatus(btn, status) {
+  const td = btn.closest('tr').querySelector('td:nth-child(4)');
+  td.innerHTML = '<span class="status-badge status-accepted">✓ Accepted</span>';
+  btn.textContent = 'View Offer →'; btn.className = 'btn-sm btn-sm-primary'; btn.onclick = null;
+  showToast('🎉 Congratulations! Application marked as Accepted!', 'success');
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+  const c = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`; t.textContent = msg; c.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(100px)'; t.style.transition='all 0.3s'; setTimeout(()=>t.remove(),300); }, 3500);
+}
+
+// ─── EVENT LISTENERS ──────────────────────────────────────────────────────────
+document.getElementById('auth-modal').addEventListener('click', function(e) { if (e.target===this) closeModal(); });
+document.getElementById('legal-modal').addEventListener('click', function(e) { if (e.target===this) closeLegal(); });
+</script>
+</body>
+</html>
